@@ -229,6 +229,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,.sw input:focus-vi
 .man p{margin:8px 0}
 @media(max-width:640px){.man table{display:block;overflow-x:auto;font-size:13.5px}.man td,.man th{padding:5px 6px}}
 .man h4{margin:16px 0 4px;font-size:1.05em;color:var(--accent,#F7991C)}
+.notecard{background:var(--card,#fff);border:1.5px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin:10px 0 14px}
+.notecard b{display:block;margin-bottom:6px}
+.notecard table{border-collapse:collapse;width:100%;font-size:14.5px;text-align:center}
+.notecard th{text-align:left;font-weight:600;white-space:nowrap;padding:3px 8px 3px 0;color:var(--mut,#8C8C8C)}
+.notecard td{padding:3px 2px}
+.notecard tr.en th,.notecard tr.en td{border-top:1.5px dashed var(--line,#ccc);padding-top:7px}
+@media(max-width:400px){.notecard table{font-size:13px}.notecard th{padding-right:4px}}
 
 /* ===== variante leggera "disegnata a mano" ===== */
 :root{--hand:'Patrick Hand',system-ui,sans-serif;--wob:14px 22px 16px 24px/22px 14px 24px 16px;--wob2:22px 14px 24px 16px/14px 22px 16px 24px;--pen:light-dark(rgba(58,58,58,.55),rgba(230,230,226,.45))}
@@ -241,7 +248,6 @@ h1,h2,h3,.qtext,.stat b,.big,.mode h3,.acc>button h3,.verdict,.sheethead h3,.man
 .mode.main{border-color:transparent!important}
 
 </style>
-
 <meta name="theme-color" content="#F7991C">
 <meta name="description" content="MusiQuiz: quiz, esercizi e lettura per teoria musicale, armonia e musica d'insieme.">
 <link rel="manifest" href="manifest.json">
@@ -725,9 +731,13 @@ const EX = (() => {
   const key = sp => sp.type + ':' + JSON.stringify(sp.p);
   // check robusto: con risposta vuota o strana non deve mai rompersi (ma deve sempre dire la soluzione)
   Object.keys(T).forEach(k => { const raw = T[k].check;
-    T[k].check = (sp, toks) => { try { const r = raw.call(T[k], sp, toks || []); if(r && r.answer != null) return r; } catch(e){}
+    const safe = (sp, toks) => { try { const r = raw.call(T[k], sp, toks || []); if(r && r.answer != null) return r; } catch(e){}
       for(const d of [['x'],['C'],['Do'],['M'],['3','M'],['dia','asc']]) { try { const r = raw.call(T[k], sp, d); if(r && r.answer != null) return Object.assign({}, r, {ok:false}); } catch(e){} }
-      return {ok:false, answer:'—', expl:''}; }; });
+      return {ok:false, answer:'—', expl:''}; };
+    // spiegazioni sempre in italiano; se l'esercizio era in americano, la risposta mostra anche il nome italiano
+    T[k].check = (sp, toks) => { const r = safe(sp, toks); if(!sp || sp.sys !== 'en') return r;
+      const ri = safe(Object.assign({}, sp, {sys:'it'}), toks);
+      return Object.assign({}, r, {expl: ri.expl, answerIt: ri.answer !== r.answer ? ri.answer : null}); }; });
   return {T, TYPES, PROF, PROFN, randomAny, key, notesOf};
 })();
 
@@ -898,7 +908,7 @@ const STEPS = (() => {
     s.push(`Risposta: <b>${L(n)}</b> (${SYS==='en' ? 'in italiano '+TH.IT[n.l] : 'in americano '+TH.LET[n.l]}).`);
     return s;
   };
-  const W = {}; Object.keys(S).forEach(k => W[k] = sp => { SYS = sp.sys || 'it'; try{ return S[k](sp); } finally { SYS = 'it'; } });
+  const W = {}; Object.keys(S).forEach(k => W[k] = sp => { SYS = 'it'; try{ return S[k](sp); } finally { SYS = 'it'; } });
   return W;
 })();
 
@@ -1089,9 +1099,13 @@ function home(fromTab){ const keepScroll = false;
   if(view==='man'){
     let html = '';
     groups.forEach(g => { const ts = TOP.filter(t=>t[2]===g);
-      html += acc('m-'+g, esc(g), `${ts.length} argomenti`, `<div class="topics">${ts.map(t => { const n = (MAN[t[0]]||[]).length; return `<button class="topic" data-t="${t[0]}"><span class="tn">${esc(t[1])}</span><span class="tc">${n} ${n===1?'sezione':'sezioni'} →</span></button>`; }).join('')}</div>`); });
+      html += acc('m-'+g, esc(g), `${ts.length} ${ts.length===1?"argomento":"argomenti"}`, `<div class="topics">${ts.map(t => { const n = (MAN[t[0]]||[]).length; return `<button class="topic" data-t="${t[0]}"><span class="tn">${esc(t[1])}</span><span class="tc">${n} ${n===1?'sezione':'sezioni'} →</span></button>`; }).join('')}</div>`); });
     html += acc('m-pratica', 'Pratica · come si fanno gli esercizi', `${MAN.pratica.length} guide`, `<div class="topics">${MAN.pratica.map(s => `<button class="topic" data-t="pratica" data-s="${s[0]}"><span class="tn">${esc(s[1])}</span><span class="tc">→</span></button>`).join('')}</div>`);
-    app.innerHTML = `${logo}${tabs}<div class="view"><p class="sub">Il manuale per argomento, come nell'app della patente: teoria in breve, esempi sul pentagramma e come si svolgono gli esercizi, passo per passo.</p>${html}</div>`;
+    app.innerHTML = `${logo}${tabs}<div class="view"><p class="sub">Il manuale per argomento, come nell'app della patente: teoria in breve, esempi sul pentagramma e come si svolgono gli esercizi, passo per passo.</p><div class="notecard"><b>Le note: italiano e americano</b><table>
+<tr><th>Italiano ↑</th><td>Do</td><td>Re</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td><td>Do</td></tr>
+<tr><th>Italiano ↓</th><td>Do</td><td>Si</td><td>La</td><td>Sol</td><td>Fa</td><td>Mi</td><td>Re</td><td>Do</td></tr>
+<tr class="en"><th>Americano ↑</th><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td></tr>
+<tr><th>Americano ↓</th><td>C</td><td>B</td><td>A</td><td>G</td><td>F</td><td>E</td><td>D</td><td>C</td></tr></table></div>${html}</div>`;
     app.querySelectorAll('.topic').forEach(b => b.onclick = () => openManual(b.dataset.t, b.dataset.s));
   } else {
     const tot = Object.values(store.s).reduce((a,r)=>a+r.ok+r.ko,0) + Object.values(store.ps).reduce((a,r)=>a+r.ok+r.ko,0);
@@ -1247,7 +1261,7 @@ function renderQ(){
     body = `<div class="qtext">${pr.text}</div>${pr.svg? `<div class="paper">${pr.svg}</div>`:''}
     <div class="ansbox" id="ansbox">${ansHTML(toks, T.kb, sys)}</div>
     ${locked ? '' : kbHTML(T.kb, sys, false)}
-    ${res? `<div class="fb ${res.ok?'ok':'ko'}"><b class="v">${it.ans.gaveUp?'Ecco come si fa':res.ok?'Giusto!':'Sbagliato'}</b>${res.ok?'':'Risposta giusta: <strong>'+esc(res.answer)+'</strong>. '}${esc(res.expl)}${res.svg?`<div class="paper">${res.svg}</div>`:''}${stepsHTML(it.sp, !res.ok)}</div>`:''}
+    ${res? `<div class="fb ${res.ok?'ok':'ko'}"><b class="v">${it.ans.gaveUp?'Ecco come si fa':res.ok?'Giusto!':'Sbagliato'}</b>${res.ok?'':'Risposta giusta: <strong>'+esc(res.answer)+'</strong>'+(res.answerIt?' (in italiano: <strong>'+esc(res.answerIt)+'</strong>)':'')+'. '}${esc(res.expl)}${res.svg?`<div class="paper">${res.svg}</div>`:''}${stepsHTML(it.sp, !res.ok)}</div>`:''}
     ${(!it.ans && !exam) ? `<div class="actions" style="margin-top:10px"><button class="btn ghost" id="giveup">Non so farlo: mostrami la soluzione passo passo</button></div>` : ''}
     ${(!S.imm && it.ans) ? '<p class="tiny">Risposta salvata: puoi cambiarla finché non termini.</p>' : ''}`;
     CTX = {q: stripTags(pr.text) + ' ' + spDesc(it.sp), answered: !!res, correct: res ? res.answer : null, expl: res ? res.expl : null, sec: bookTarget, practice: true};
