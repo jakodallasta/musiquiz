@@ -347,7 +347,7 @@ const NOT = (() => {
   const glyph = (k, x, y, size, col=INK) => GL[k] ? `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size/1000} ${-size/1000})" d="${GL[k].d}" fill="${col}"/>` : '';
   const REF = {treble:2, bass:-10};
   const ACCK = {'-2':'dflat','-1':'flat','0':'natural','1':'sharp','2':'dsharp'};
-  const ACCDY = {sharp:7, flat:4, natural:7, dsharp:5, dflat:4};
+  const ACCDY = {sharp:4, flat:5.6, natural:3, dsharp:5, dflat:5.6};
   const ACCDX = {sharp:17, flat:16, natural:16, dsharp:18, dflat:25};
   const QV = {w:4, h:2, q:1, e:.5, s:.25};
   const dur = it => (QV[it.d]||1) * (it.dot ? 1.5 : 1);
@@ -357,7 +357,7 @@ const NOT = (() => {
     constructor(o={}){
       this.clefs = o.clefs || [o.clef || 'treble'];
       this.gap = o.gap || 82; this.y0 = o.y0 ?? 40; this.els = []; this.x = 0;
-      this.key = o.key || 0; this.time = o.time || null; this.lines = o.lines ?? 5;
+      this.key = o.key || 0; this.ksGap = o.ksGap; this.ksHint = o.ksHint; this.time = o.time || null; this.lines = o.lines ?? 5;
       this.header();
     }
     ytop(st){ return this.y0 + st*this.gap; }
@@ -377,16 +377,21 @@ const NOT = (() => {
     }
     keysig(x, k){
       const sh = [[3,5],[0,5],[4,5],[1,5],[5,4],[2,5],[6,4]], fl = [[6,4],[2,5],[5,4],[1,5],[4,4],[0,5],[3,4]];
-      const seq = k>0 ? sh : fl;
+      const seq = k>0 ? sh : fl; const gp = this.ksGap || 9;
       this.clefs.forEach((c,st) => {
         if(c==='perc') return; let xx = x;
         seq.slice(0, Math.abs(k)).forEach(([l,o]) => {
           let d = l + (o-4)*7; if(c==='bass') d -= 14;
           const y = this.yd(d, st);
-          this.els.push(glyph(k>0?'sharp':'flat', xx, y + (k>0?6:4), 22)); xx += 9;
+          if(this.ksHint){ // evidenzia dove sta l'alterazione: linea (tratto arancione) o spazio (fascia chiara)
+            const pos = Math.round((this.ybot(st) - y) / (S/2)), x1 = xx - 3, w = 16;
+            this.els.push(pos % 2 === 0
+              ? `<rect x="${x1}" y="${(y-1.6).toFixed(1)}" width="${w}" height="3.2" rx="1.6" fill="#F7991C"/>`
+              : `<rect x="${x1}" y="${(y-S/2+1.2).toFixed(1)}" width="${w}" height="${S-2.4}" rx="2" fill="#F7991C" opacity=".28"/>`); }
+          this.els.push(glyph(k>0?'sharp':'flat', xx, y + (k>0?4.0:5.6), 22)); xx += gp;
         });
       });
-      return x + 9*Math.abs(k) + 4;
+      return x + gp*Math.abs(k) + 4;
     }
     timesig(x, [a,b]){
       this.clefs.forEach((c,st) => {
@@ -634,7 +639,7 @@ const EX = (() => {
     title:'Dall\'armatura alla tonalità', group:'Scale e tonalità', sec:['pratica','armatura'], kb:{notes:true, acc:true, mm:true},
     prof: i => ({type:'armatura', p:PROF.armatura[i], src:'prof', i, sys:sysPick()}),
     random(){ return {type:'armatura', p: ri(-7,7), sys:sysPick()}; },
-    prompt(sp){ const s = new NOT.Staff({key: sp.p, clef: sp.clef||'treble'}); s.x += 30; return {text:'Quali tonalità indica questa armatura? Scrivi la maggiore e la sua relativa minore (es. Re Magg. · Si min.).', svg: s.svg({pad:20, scale:1.5})}; },
+    prompt(sp){ const s = new NOT.Staff({key: sp.p, clef: sp.clef||'treble', ksGap: 17, ksHint: true}); s.x += 30; return {text:'Quali tonalità indica questa armatura? Scrivi la maggiore e la sua relativa minore (es. Re Magg. · Si min.).'+(sp.p?'<br><small style="opacity:.75">Sotto ogni alterazione: <b style="color:#F7991C">trattino arancione</b> = è sulla linea · <b style="color:#F7991C">fascia chiara</b> = è nello spazio.</small>':''), svg: s.svg({pad:20, scale:1.7})}; },
     check(sp, toks){ const k = TH.keyFromSig(sp.p); const sys = sp.sys||'it';
       // coppie nota + M/m
       const out = []; let curN = null; toks.forEach(t => { if(t.k==='L'){ curN = {l:t.v, a:0}; } else if(t.k==='A' && curN){ curN.a = t.v===0?0:curN.a+t.v; } else if(t.k==='Q' && curN){ out.push({n:curN, q:t.v}); curN = null; } });
