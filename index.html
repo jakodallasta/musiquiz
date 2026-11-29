@@ -245,6 +245,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,.sw input:focus-vi
 .btn.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.go .ico{width:15px;height:15px}
 @media(max-width:700px){.rdgrid.prof{grid-template-columns:1fr}.rdgrid.prof .gest{padding:6px}.rdgrid.prof .gest svg{max-height:110px;width:auto;display:block;margin:0 auto}.scanbox{overflow-x:auto;-webkit-overflow-scrolling:touch}.scanbox .scanwrap{min-width:640px}}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.mnav .btn{flex:0 1 auto;max-width:44%;padding:8px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.mnav .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mnav small{color:var(--mut,#8C8C8C);white-space:nowrap}
+.man + .mnav{margin-top:18px;padding-top:12px;border-top:1.5px dashed var(--line,#ddd)}
+.mnav .btn{background:#F7991C;border-color:#F7991C;color:#fff}
+.mnav .btn:hover{background:#FBA70F;border-color:#FBA70F}
+.mnav .btn:active{transform:translateY(1px)}
 
 /* ===== variante leggera "disegnata a mano" ===== */
 :root{--hand:'Patrick Hand',system-ui,sans-serif;--wob:14px 22px 16px 24px/22px 14px 24px 16px;--wob2:22px 14px 24px 16px/14px 22px 16px 24px;--pen:light-dark(rgba(58,58,58,.55),rgba(230,230,226,.45))}
@@ -1380,7 +1388,12 @@ function manualHTML(t){
 let manualOpen = null;
 function openManual(t, sec){
   document.getElementById('shT').textContent = 'Teoria · ' + tname(t);
-  const body = document.getElementById('shB'); body.innerHTML = manualHTML(t);
+  const body = document.getElementById('shB');
+  const ord = TOP.map(x => x[0]).filter(id => MAN[id]); const i = ord.indexOf(t);
+  const prv = i > 0 ? ord[i-1] : null, nxt = i >= 0 && i < ord.length-1 ? ord[i+1] : null;
+  const nav = i < 0 ? '' : `<div class="mnav">${prv?`<button class="btn" data-mt="${prv}">← <span>${esc(tname(prv))}</span></button>`:'<span></span>'}<small>${i+1} / ${ord.length}</small>${nxt?`<button class="btn" data-mt="${nxt}"><span>${esc(tname(nxt))}</span> →</button>`:'<span></span>'}</div>`;
+  body.innerHTML = nav + manualHTML(t) + nav;
+  body.querySelectorAll('.mnav button[data-mt]').forEach(b => b.onclick = () => openManual(b.dataset.mt));
   sheet.classList.add('show'); sheet.scrollTop = 0; document.body.style.overflow = 'hidden';
   manualOpen = {t, sec};
   body.querySelectorAll('.mtoc button').forEach(b => b.onclick = () => { manualOpen.sec = b.dataset.go; jump(t, b.dataset.go, false); });
