@@ -388,6 +388,28 @@ h1,h2,h3,.qtext,.stat b,.big,.mode h3,.acc>button h3,.verdict,.sheethead h3,.man
 .result.end .rsub.empty{visibility:hidden}
 .result.end .remo{height:clamp(150px,42vw,230px);display:flex;align-items:center;justify-content:center}
 .acc.open.shown .body>.in{overflow:visible}
+
+/* Completa il testo */
+
+.cztext{user-select:none;-webkit-user-select:none;font-size:17px;line-height:2.1;margin:12px 0 4px;padding:14px 16px;border:1.5px solid var(--pen);border-radius:var(--wob);background:var(--card)}
+.cztext.rv{font-size:15px;line-height:2.1;margin:8px 0}
+.czslot{display:inline-block;min-width:92px;padding:0 10px;margin:0 2px;line-height:1.7;text-align:center;border-bottom:2.5px dashed #8C8C8C;border-radius:8px 8px 2px 2px;background:light-dark(#f3f3f0,#333);font-weight:700;cursor:pointer;touch-action:none;vertical-align:baseline}
+.czslot.fill{border-bottom-style:solid;border-bottom-color:#F7991C;background:rgba(247,153,28,.16)}
+.czslot.over{outline:2.5px solid #F7991C;outline-offset:1px}
+.czslot.sel{outline:2.5px dashed #F7991C}
+.czslot.ok{border-bottom:2.5px solid var(--green);background:rgba(76,176,80,.16)}
+.czslot.ko{border-bottom:2.5px solid var(--red);background:rgba(232,69,60,.14);text-decoration:line-through}
+.czfix{font-weight:700;color:var(--green);margin:0 4px 0 2px}
+.czchips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 10px}
+.czchip{padding:7px 12px;border:1.5px solid var(--pen);border-radius:var(--wob);background:var(--card);font:inherit;font-weight:700;color:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:2px 2px 0 light-dark(rgba(58,58,58,.10),rgba(0,0,0,.35))}
+.czchip.used{opacity:.25;cursor:default;box-shadow:none}
+.czchip.sel{background:#F7991C;color:#fff;border-color:#F7991C}
+.czchip.dragging{opacity:.35}
+.czghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);padding:9px 14px;border:1.5px solid var(--pen);border-radius:12px;background:#F7991C;color:#fff;font-weight:700;box-shadow:3px 4px 0 rgba(0,0,0,.2)}
+.czctl{margin-top:4px}
+.howact{display:flex;flex-wrap:nowrap;gap:10px}
+.howact .btn{flex:1 1 0;min-width:0;white-space:nowrap;justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.howact .btn svg{width:18px;height:18px}
 </style>
 <meta name="theme-color" content="#F7991C">
 <meta name="description" content="MusiQuiz: quiz, esercizi e lettura per teoria musicale, armonia e musica d'insieme.">
@@ -757,7 +779,7 @@ const EX = (() => {
     random(){ for(;;){ const a = {l:ri(0,6), a:ri(-1,1), o:4}; const up = Math.random()<.5; const chrom = Math.random()<.5;
         let b; if(chrom) b = {l:a.l, a:a.a+(up?1:-1), o:a.o}; else b = TH.build(a, 2, 'm', up?1:-1);
         if(TH.okNote(b) && TH.okNote(a)) return {type:'semiclass', p: [a,b].map(n=>TH.LET[n.l]+({'-2':'bb','-1':'b','0':'','1':'#','2':'x'})[n.a]+n.o).join(' ')}; } },
-    prompt(sp){ const [a,b] = pair(sp.p); return {text:'Che tipo di semitono è? Scegli diatonico o cromatico, poi ascendente o discendente.', svg: staffPair(a,b,false,sp.clef)}; },
+    prompt(sp){ const [a,b] = pair(sp.p); return {text:'Che tipo di semitono è?', svg: staffPair(a,b,false,sp.clef)}; },
     solve(sp){ const [a,b] = pair(sp.p); return {t: a.l===b.l ? 'cromatico' : 'diatonico', d: TH.abs(b)>TH.abs(a) ? 'ascendente' : 'discendente', a, b}; },
     check(sp, toks){ const s = this.solve(sp); const w = toks.filter(t=>t.k==='W').map(t=>t.v);
       const ok = w.includes(s.t) && w.includes(s.d) && w.length===2;
@@ -769,7 +791,7 @@ const EX = (() => {
     random(){ return {type:'semitrasf', p: T.semiclass.random().p}; },
     solve(sp){ const [a,b] = pair(sp.p); const up = TH.abs(b)>TH.abs(a); const wasChrom = a.l===b.l;
       const r = wasChrom ? TH.build(a, 2, 'm', up?1:-1) : {l:a.l, a:a.a+(up?1:-1), o:a.o}; return {a, b, r, wasChrom}; },
-    prompt(sp){ const s = this.solve(sp); return {text:`Questo semitono è ${s.wasChrom?'cromatico':'diatonico'}: trasformalo in ${s.wasChrom?'diatonico':'cromatico'}. Tieni la prima nota (${TH.name(s.a, sp.sys||'it')}) e scrivi la nuova seconda nota.`, svg: staffPair(s.a, s.b, false, sp.clef)}; },
+    prompt(sp){ const s = this.solve(sp); return {text:`Questo semitono è ${s.wasChrom?'cromatico':'diatonico'}: trasformalo in ${s.wasChrom?'diatonico':'cromatico'}. La prima nota (${TH.name(s.a, sp.sys||'it')}) resta uguale.`, svg: staffPair(s.a, s.b, false, sp.clef)}; },
     check(sp, toks){ const s = this.solve(sp); const n = notesOf(toks); const ok = n.length===1 && TH.same(n[0], s.r);
       return {ok, answer: TH.name(s.r, sp.sys||'it'), expl: s.wasChrom ? `Per renderlo diatonico serve una nota con nome diverso, sempre a un semitono: ${TH.name(s.a)} → ${TH.name(s.r)}.` : `Per renderlo cromatico serve lo stesso nome della prima nota, cambiando solo l'alterazione: ${TH.name(s.a)} → ${TH.name(s.r)}.`}; }
   };
@@ -777,7 +799,7 @@ const EX = (() => {
     title:'Trovare gli omologhi', group:'Semitoni', sec:['pratica','omologhi'], kb:{notes:true, acc:true},
     prof: i => ({type:'omologhi', p:PROF.omologhi[i], src:'prof', i, sys:sysPick()}),
     random(){ for(;;){ const n = {l:ri(0,6), a:ri(-2,2), o:4}; return {type:'omologhi', p: TH.LET[n.l]+({'-2':'bb','-1':'b','0':'','1':'#','2':'x'})[n.a]+'4', sys:sysPick()}; } },
-    prompt(sp){ const n = P(sp.p); const k = TH.enharm(n).length; return {text:`Scrivi tutti gli omologhi di <b class="nn">${TH.name(n, sp.sys||'it')}</b> (stesso suono, nome diverso; valgono anche doppi diesis e doppi bemolli). Sono ${k===1?'<b>1</b>':'<b>'+k+'</b>'}.`}; },
+    prompt(sp){ const n = P(sp.p); const k = TH.enharm(n).length; return {text:`Quali sono gli omologhi di <b class="nn">${TH.name(n, sp.sys||'it')}</b>? ${k===1 ? "(Ce n'è 1.)" : '(Sono '+k+'.)'}`}; },
     check(sp, toks){ const n = P(sp.p); const want = TH.enharm(n); const got = notesOf(toks);
       const ok = got.length===want.length && want.every(w => got.some(g => TH.same(g,w)));
       return {ok, answer: want.map(w=>TH.name(w, sp.sys||'it')).join(', '), expl: `${TH.name(n)} sul pianoforte è lo stesso tasto di ${want.map(w=>TH.name(w)).join(' e ')}.`}; }
@@ -786,7 +808,7 @@ const EX = (() => {
     title:'Dall\'armatura alla tonalità', group:'Scale e tonalità', sec:['pratica','armatura'], kb:{notes:true, acc:true, mm:true},
     prof: i => ({type:'armatura', p:PROF.armatura[i], src:'prof', i, sys:sysPick()}),
     random(){ return {type:'armatura', p: ri(-7,7), sys:sysPick()}; },
-    prompt(sp){ const s = new NOT.Staff({key: sp.p, clef: sp.clef||'treble', ksGap: 17, ksHint: true}); s.x += 30; return {text:'Quali tonalità indica questa armatura? Scrivi la maggiore e la sua relativa minore (es. Re Magg. · Si min.).'+(sp.p?'<br><small style="opacity:.75">Sotto ogni alterazione: <b style="color:#F7991C">trattino arancione</b> = è sulla linea · <b style="color:#F7991C">fascia chiara</b> = è nello spazio.</small>':''), svg: s.svg({pad:20, scale:1.7})}; },
+    prompt(sp){ const s = new NOT.Staff({key: sp.p, clef: sp.clef||'treble', ksGap: 17, ksHint: true}); s.x += 30; return {text:'Quali tonalità indica questa armatura?', svg: s.svg({pad:20, scale:1.7})}; },
     check(sp, toks){ const k = TH.keyFromSig(sp.p); const sys = sp.sys||'it';
       // coppie nota + M/m
       const out = []; let curN = null; toks.forEach(t => { if(t.k==='L'){ curN = {l:t.v, a:0}; } else if(t.k==='A' && curN){ curN.a = t.v===0?0:curN.a+t.v; } else if(t.k==='Q' && curN){ out.push({n:curN, q:t.v}); curN = null; } });
@@ -802,7 +824,7 @@ const EX = (() => {
         const sc = TH.scale(t, type); if(sc.every(n=>n.a>=-1 && n.a<=1) || (sc.every(TH.okNote) && Math.random()<.15)) return {type:'scala', p:[TH.LET[t.l]+({'-1':'b','0':'','1':'#'})[t.a]+'4', type], sys:sysPick()}; } },
     full(sp){ const t = P(sp.p[0]); const up = TH.scale(t, sp.p[1]); const down = (sp.p[1]==='mel' ? TH.scale(t, 'nat') : up).slice().reverse(); return {up, down, all: up.concat(down.slice(1))}; },
     prompt(sp){ const t = P(sp.p[0]); const teor = Math.abs(sp.p[1]==='M' ? (TH.sigOfMajor(t) ?? 99) : (TH.sigOfMinor(t) ?? 99)) > 7;
-      return {text:`Scrivi la scala di <b class="nn">${TH.name(t, sp.sys||'it')} ${TH.SCN[sp.p[1]]}</b> in forma <b>ascendente e discendente</b>: 15 note, dalla tonica su fino alla tonica e poi giù fino alla tonica. Le alterazioni vanno davanti alle note (niente armatura).${teor?' <span class="tiny">(Tonalità teorica: nella pratica si usa l\'omologa, ma si può scrivere lo stesso.)</span>':''}`}; },
+      return {text:`Scrivi la scala di <b class="nn">${TH.name(t, sp.sys||'it')} ${TH.SCN[sp.p[1]]}</b>, ascendente e discendente.${teor?' <span class="tiny">(Tonalità teorica: nella pratica si usa l\'omologa, ma si può scrivere lo stesso.)</span>':''}`}; },
     check(sp, toks){ const F = this.full(sp); const got = notesOf(toks); const sys = sp.sys||'it';
       const ok = got.length===15 && F.all.every((n,i) => TH.same(n, got[i]));
       const sch = {M:'T T S T T T S', nat:'T S T T S T T', arm:'T S T T S T+S S', mel:'T S T T T T S'}[sp.p[1]];
@@ -825,7 +847,7 @@ const EX = (() => {
         {n:b, q:'m', g:'VII–I', how:'la nota acuta è la tonica', kind:'armonica e melodica'}];
       return {a, b, keys, k:[keys[0].n, keys[1].n]}; },
     prompt(sp){ const s = this.solve(sp); const sys = sp.sys||'it';
-      return {text:`In quali scale si trova il semitono diatonico <b>${TH.name(s.a, sys)} – ${TH.name(s.b, sys)}</b>? Scrivi <b>2 maggiori e 3 minori</b> (nota + Magg./min., per esempio Si Magg., Sol♯ min.).`, svg: staffPair(s.a, s.b, false, sp.clef)}; },
+      return {text:`In quali scale si trova il semitono diatonico <b>${TH.name(s.a, sys)} – ${TH.name(s.b, sys)}</b>? (2 maggiori e 3 minori)`, svg: staffPair(s.a, s.b, false, sp.clef)}; },
     check(sp, toks){ const s = this.solve(sp); const sys = sp.sys||'it';
       const got = []; let cur = null; toks.forEach(t => { if(t.k==='L') cur = {l:t.v, a:0}; else if(t.k==='A' && cur) cur.a = t.v===0?0:cur.a+t.v; else if(t.k==='Q' && cur){ got.push({n:cur, q:t.v}); cur = null; } });
       const ok = got.length===5 && s.keys.every(k => got.some(g => g.q===k.q && TH.same(g.n, k.n)));
@@ -841,7 +863,7 @@ const EX = (() => {
     solve(sp){ const t = P(sp.p[0]); const type = sp.p[1]; return {t, type, rel: type==='M' ? TH.relMinor(t) : TH.relMajor(t), relQ: type==='M' ? 'm' : 'M'}; },
     prompt(sp){ const s = this.solve(sp); let sc = TH.scale(s.t, s.type); if(sp.p[2]<0) sc = sc.reverse();
       const st = new NOT.Staff({clef: sp.clef||'treble'}); sc.forEach(n=>st.note(sh(n, sp.clef),'w',{adv:34})); st.bar('end',6);
-      return {text:'Riconosci la scala e scrivi la sua <b>relativa</b> (es. Mi min. oppure La Magg.).', svg: st.svg({pad:20, scale:1.3})}; },
+      return {text:'Qual è la <b>relativa</b> di questa scala?', svg: st.svg({pad:20, scale:1.3})}; },
     check(sp, toks){ const s = this.solve(sp); const sys = sp.sys||'it'; let n = null, q = null;
       toks.forEach(t => { if(t.k==='L') n = {l:t.v, a:0}; else if(t.k==='A' && n) n.a = t.v===0?0:n.a+t.v; else if(t.k==='Q') q = t.v; });
       const ok = n && TH.same(n, s.rel) && q===s.relQ;
@@ -858,7 +880,7 @@ const EX = (() => {
         const down = Math.random()<.35; const pr = down ? [b,a] : [a,b];
         return {type:'intnome', p:pr.map(NS).join(' '), h: !down && Math.random()<.5}; } },
     prompt(sp){ const [a,b] = pair(sp.p); const down = TH.abs(b) < TH.abs(a);
-      return {text:`Che intervallo è? Scegli il numero e la qualità.${down?' <span class="tiny">(Discendente: parti dalla nota più grave.)</span>':''}`, svg: staffPair(a, b, !down && (sp.h ?? sp.src==='prof'), sp.clef)}; },
+      return {text:`Che intervallo è?${down?' <span class="tiny">(discendente)</span>':''}`, svg: staffPair(a, b, !down && (sp.h ?? sp.src==='prof'), sp.clef)}; },
     check(sp, toks){ const [a,b] = pair(sp.p); const iv = TH.interval(a,b); const g = ivGroups(toks)[0] || {}; const num = g.n, q = g.q;
       const ok = num===iv.num && q===iv.q && ivGroups(toks).length===1;
       return {ok, answer: TH.intName(iv), expl:`Conta le note: ${TH.name(a)} → ${TH.name(b)} = ${iv.num===1?'unisono':iv.num+'ª'}. Semitoni: ${iv.semis} → ${TH.intName(iv)}.`}; }
@@ -868,7 +890,7 @@ const EX = (() => {
     prof: i => profItem('intriv', PROF.intriv[i], i),
     random(){ for(;;){ const r = T.intnome.random(); const [a,b] = pair(r.p); const iv = TH.interval(a,b); if(iv.num>=2 && iv.num<=7) return {type:'intriv', p:r.p}; } },
     prompt(sp){ const [a,b] = pair(sp.p); const down = TH.abs(b) < TH.abs(a);
-      return {text:`Scrivi il nome dell'intervallo e poi quello del suo <b>rivolto</b> (es. 3 minore · 6 maggiore).${down?' <span class="tiny">(Intervallo discendente: parti dalla nota più grave.)</span>':''}`, svg: staffPair(a,b,false,sp.clef)}; },
+      return {text:`Che intervallo è e qual è il suo <b>rivolto</b>?${down?' <span class="tiny">(discendente)</span>':''}`, svg: staffPair(a,b,false,sp.clef)}; },
     check(sp, toks){ const [a,b] = pair(sp.p); const iv = TH.interval(a,b);
       const rq = {M:'m', m:'M', G:'G', A:'D', D:'A'}[iv.q]; const rn = 9-iv.num;
       const gs = ivGroups(toks), ns = gs.map(x=>x.n), qs = gs.map(x=>x.q);
@@ -883,7 +905,7 @@ const EX = (() => {
         return {type:'intcostr', p:[TH.LET[a.l]+({'-1':'b','0':'','1':'#'})[a.a]+a.o, iv.num, iv.q], sys:sysPick()}; } },
     prompt(sp){ const a = P(sp.p[0]); const s = new NOT.Staff({clef: sp.clef||'treble'}); s.x += 8; s.note(sh(a, sp.clef),'w',{adv:50}); s.bar('end',6);
       const iname = sp.p[1]===1 ? 'unisono' : `${TH.NUMW[sp.p[1]]} ${TH.QN[sp.p[2]]}`;
-      return {text:`Scrivi la nota <b>sopra</b> ${TH.name(a, sp.sys||'it')} per ottenere una <b>${iname}</b>.`, svg: s.svg({pad:22, scale:1.5})}; },
+      return {text:`Quale nota <b>sopra</b> ${TH.name(a, sp.sys||'it')} forma una <b>${iname}</b>?`, svg: s.svg({pad:22, scale:1.5})}; },
     check(sp, toks){ const a = P(sp.p[0]); const r = TH.build(a, sp.p[1], sp.p[2], 1); const got = notesOf(toks);
       const ok = got.length===1 && TH.same(got[0], r);
       return {ok, answer: TH.name(r, sp.sys||'it'), expl:`Conta ${sp.p[1]} note da ${TH.name(a)} (lettera giusta), poi sistema l'alterazione per avere i semitoni giusti → ${TH.name(r)}.`}; }
@@ -901,7 +923,7 @@ const EX = (() => {
       const A = [hi, up], B = [dn, lo]; const useB = far(B) < far(A);
       return {lo, hi, iv, r: useB ? B : A, moved: useB ? 'acuta' : 'grave', rn: 9-iv.num, rq}; },
     prompt(sp){ const [a,b] = pair(sp.p);
-      return {text:'Scrivi in note il <b>rivolto</b> di questo intervallo: prima la nota che diventa grave, poi quella che diventa acuta (con le alterazioni).', svg: staffPair(a,b,false,sp.clef)}; },
+      return {text:'Qual è il <b>rivolto</b> di questo intervallo?', svg: staffPair(a,b,false,sp.clef)}; },
     check(sp, toks){ const s = this.solve(sp); const got = notesOf(toks); const sys = sp.sys||'it';
       const ok = got.length===2 && TH.same(got[0], s.r[0]) && TH.same(got[1], s.r[1]);
       const st = new NOT.Staff({clef: sp.clef||'treble'}); st.x += 6; st.note(sh(s.r[0], sp.clef),'w',{adv:44}); st.note(sh(s.r[1], sp.clef),'w',{adv:44}); st.bar('end',8);
@@ -935,7 +957,7 @@ const EX = (() => {
       } },
     items(sp){ return sp.p.items.map(s => ({t:'n', n:'perc', d:s[0], dot:s.length>1})); },
     prompt(sp){ const fr = {minima:'1/2', semiminima:'1/4', croma:'1/8', semicroma:'1/16', biscroma:'1/32'}[sp.p.unit];
-      return {text:`Equazione musicale: questa durata è uguale a quante <b>${sp.p.unit==='biscroma'?'biscrome':sp.p.unit==='croma'?'crome':sp.p.unit==='semicroma'?'semicrome':sp.p.unit==='semiminima'?'semiminime':'minime'}</b> (${fr})? Scrivi il numero.`, svg: figSVG(this.items(sp))}; },
+      return {text:`Questa durata è uguale a quante <b>${sp.p.unit==='biscroma'?'biscrome':sp.p.unit==='croma'?'crome':sp.p.unit==='semicroma'?'semicrome':sp.p.unit==='semiminima'?'semiminime':'minime'}</b> (${fr})?`, svg: figSVG(this.items(sp))}; },
     solve(sp){ const its = this.items(sp); const tot = its.reduce((a,it)=>a+itV(it),0); return {its, tot, ans: tot/FIGV[sp.p.unit]}; },
     check(sp, toks){ const s = this.solve(sp); const got = numOf(toks);
       const parts = s.its.map(it => `${itName(it)} = ${itV(it)}`).join(', ');
@@ -951,7 +973,7 @@ const EX = (() => {
     title:'Unità metriche', group:'Ritmo e tempi', sec:['tempo','unita'], kb:{figs:true},
     prof: i => null,
     random(){ return {type:'unita', p: rnd(UTIMES)}; },
-    prompt(sp){ const s = new NOT.Staff({clef:'treble', time: sp.p}); s.x += 40; return {text:`Tempo <b>${sp.p[0]}/${sp.p[1]}</b>: scrivi in ordine l'unità di <b>pulsazione</b>, di <b>suddivisione</b> e di <b>misura</b> (usa "puntata" dopo la figura se serve).`, svg: s.svg({pad:18, scale:1.4})}; },
+    prompt(sp){ const s = new NOT.Staff({clef:'treble', time: sp.p}); s.x += 40; return {text:`Tempo <b>${sp.p[0]}/${sp.p[1]}</b>: quali sono le unità di <b>pulsazione</b>, <b>suddivisione</b> e <b>misura</b>?`, svg: s.svg({pad:18, scale:1.4})}; },
     check(sp, toks){ const u = unitsOf(sp.p); const got = []; toks.forEach(t => { if(t.k==='F') got.push(t.v); else if(t.k==='P' && got.length) got[got.length-1] += ' puntata'; });
       const ok = got.length===3 && got[0]===u.P && got[1]===u.S && got[2]===u.M;
       return {ok, answer:`pulsazione ${u.P} · suddivisione ${u.S} · misura ${u.M}`, expl: u.comp ? `${sp.p[0]}/${sp.p[1]} è composto: il ${sp.p[1]} indica la suddivisione (${u.S}); la pulsazione vale 3 suddivisioni (${u.P}); in una battuta ci sono ${sp.p[0]/3} pulsazioni → ${u.M}.` : `${sp.p[0]}/${sp.p[1]} è semplice: il ${sp.p[1]} indica la pulsazione (${u.P}); la suddivisione vale la metà (${u.S}); in una battuta ci sono ${sp.p[0]} pulsazioni → ${u.M}.`}; }
@@ -988,7 +1010,7 @@ const EX = (() => {
     prompt(sp){ const ops = this.options(sp); const L = ['A','B','C'];
       const src = rhythmSVG(this.dec(sp.p.bar), sp.p.from, {width:360});
       const opsH = sp.p.order.map((oi, k) => `<div class="optfig"><b>${L[k]}</b>${rhythmSVG(ops[oi].items, ops[oi].time, {width:360})}</div>`).join('');
-      return {text:`Riscrivi questa battuta nel tempo corrispondente per <b>${sp.p.mode==='aum'?'aumentazione':'diminuzione'}</b>: quale versione è giusta?`, svg: src + opsH}; },
+      return {text:`Quale versione è giusta per ${sp.p.mode==='aum'?"l'<b>aumentazione</b>":'la <b>diminuzione</b>'} di questa battuta?`, svg: src + opsH}; },
     check(sp, toks){ const L = ['A','B','C']; const right = L[sp.p.order.indexOf(0)]; const w = toks.filter(t=>t.k==='W').map(t=>t.v);
       const f = sp.p.mode==='aum';
       return {ok: w.length===1 && w[0]===right, answer: right, expl:`Per ${f?'aumentazione':'diminuzione'} il numero sotto si ${f?'divide':'moltiplica'} per 2 (${sp.p.from.join('/')} → ${sp.p.to.join('/')}), il numero sopra resta uguale e tutte le figure ${f?'raddoppiano':'si dimezzano'}, pause e punti compresi.`}; }
@@ -1049,7 +1071,7 @@ const EX = (() => {
         if(L===2) items.push(N('q'), N('q')); else if(L===3) items.push(N('q'), N('h')); else if(L===4) items.push(N('q'), {...N('h'), dot:true}); else items.push({...N('e'), beam:'start'}, {...N('e'), beam:'end'}); }
       return items; },
     prompt(sp){ const items = this.build(sp);
-      return {text: sp.p.ask==='inizio' ? 'Com\'è il <b>ritmo iniziale</b> di questo brano? (tetico, acefalo o anacrusico)' : 'Com\'è il <b>ritmo finale</b> di questo brano? (tronco o piano)', svg: rhythmSVG(items, sp.p.time, {width:420})}; },
+      return {text: sp.p.ask==='inizio' ? 'Com\'è il <b>ritmo iniziale</b> di questo brano?' : 'Com\'è il <b>ritmo finale</b> di questo brano?', svg: rhythmSVG(items, sp.p.time, {width:420})}; },
     check(sp, toks){ const w = toks.filter(t=>t.k==='W').map(t=>t.v); const a = sp.p.ask==='inizio' ? sp.p.start : sp.p.end;
       const why = {tetico:'La prima nota cade proprio sul primo tempo della prima battuta.', acefalo:'Sul primo tempo c\'è una pausa: la musica entra dopo, ma la prima battuta è completa.', anacrusico:'Il brano parte con una nota in levare prima della prima stanghetta: la prima battuta è incompleta.',
         tronco:'L\'ultima nota cade sul primo tempo (tempo forte) dell\'ultima battuta.', piano:'L\'ultima nota cade su un tempo debole dell\'ultima battuta.'}[a];
@@ -1073,7 +1095,7 @@ const EX = (() => {
         if(i < ms.length-1) h += `<b data-n="${i}"></b>`; });
       return `<div class="wave" role="slider" aria-label="Posizione nella scala" aria-valuemin="0" aria-valuemax="100">${h}<span class="wknob"></span></div>`; },
     play(sp, btn){ ascToggle(this, sp, btn); },
-    prompt(sp){ return {text:`Ascolta la scala (sale e poi scende) e scrivi di che tipo è: <b>maggiore</b>, <b>minore naturale</b>, <b>armonica</b> o <b>melodica</b>.<div class="aplay">${this.wave(sp)}<button class="btn pri" data-play="1">${typeof ICO_PLAY!=="undefined"?ICO_PLAY:"▶"} Ascolta</button></div>`}; },
+    prompt(sp){ return {text:`Che scala è?<div class="aplay">${this.wave(sp)}<button class="btn pri" data-play="1">${typeof ICO_PLAY!=="undefined"?ICO_PLAY:"▶"} Ascolta</button></div>`}; },
     check(sp, toks){ const w = toks.filter(t=>t.k==='W').map(t=>t.v); const a = sp.p.kind;
       const why = {maggiore:'Suona "allegra": la 3ª sopra la tonica è maggiore (schema T T S T T T S).',
         'minore naturale':'Suona "triste" e il 7° grado è a un tono dalla tonica: niente sensibile, in salita e in discesa è uguale.',
@@ -1093,7 +1115,7 @@ const EX = (() => {
     svg(sp){ const F = this.full(sp); return [F.up, F.down].map((row, k) => { const s = new NOT.Staff({clef:'treble'}); row.forEach(n => s.note(n, 'w', {adv:32})); s.bar('single', 6);
       return `<div class="tiny" style="margin:2px 0 -4px">${k ? 'Discendente ↓' : 'Ascendente ↑'}</div>` + s.svg({pad:14, fluid:true}); }).join(''); },
     prompt(sp){ const t = P(sp.p[0]);
-      return {text:`Che scala è? Guarda le note salendo e scendendo e scegli: <b>maggiore</b>, <b>minore naturale</b>, <b>armonica</b> o <b>melodica</b>. (La tonica è ${TH.name(t, sp.sys||'it')}.)`, svg: this.svg(sp)}; },
+      return {text:`Che scala è? <span class="tiny">(tonica: ${TH.name(t, sp.sys||'it')})</span>`, svg: this.svg(sp)}; },
     check(sp, toks){ const w = toks.filter(t=>t.k==='W').map(t=>t.v); const k = sp.p[1], a = SCW[k], F = this.full(sp), sys = sp.sys||'it', up = F.up;
       const nm = i => TH.name(up[i], sys), iv = (i,j) => TH.interval(up[i], up[j]);
       const third = iv(0,2), sixth = iv(0,5), sev = iv(0,6);
@@ -1106,6 +1128,57 @@ const EX = (() => {
              : 'VI e VII sono alzati salendo e tornano giù scendendo: è la melodica.'; }
       return {ok: w.length===1 && w[0]===a, answer: a, expl: why}; }
   };
+
+  // ---------- 8. COMPLETA IL TESTO (parole da trascinare negli spazi)
+  const CLOZE = [
+    {id:'suono', m:'T', sec:['suono','caratt'], t:'Le caratteristiche del suono',
+     x:"L'[altezza] distingue i suoni acuti da quelli gravi e dipende dalla [frequenza], che si misura in [Hertz]. L'[intensità] distingue i suoni forti da quelli deboli e dipende dall'[ampiezza] dell'onda, che si misura in [decibel]. Il [timbro] permette di riconoscere due strumenti che suonano la stessa nota e dipende dalla [forma] dell'onda.", d:['velocità','lunghezza']},
+    {id:'chiavi', m:'T', sec:['altezza','chiavi'], t:'Le chiavi',
+     x:"La chiave dà il [nome] alla nota scritta sulla linea da cui parte. La chiave di [Sol] fissa il Sol sulla [2ª] linea; la chiave di [Fa] di basso fissa il Fa sulla [4ª] linea. La chiave di [Do] può stare su linee diverse: quella di contralto mette il Do centrale sulla [3ª] linea.", d:['5ª','Mi']},
+    {id:'prolung', m:'T', sec:['durata','prolung'], t:'I segni di prolungamento',
+     x:"Il [punto] di valore, scritto a destra della nota, aggiunge [metà] del suo valore. Il [doppio punto] aggiunge la metà e poi ancora la metà della metà. La [legatura] di valore unisce due note della stessa [altezza]: si suona una nota sola che dura quanto la [somma] delle due. La [corona] lascia la durata a piacere di chi suona.", d:['staccato','il doppio']},
+    {id:'pulsaz', m:'T', sec:['tempo','pulsaz'], t:'La pulsazione',
+     x:"La pulsazione può essere solo di due tipi. Nella pulsazione [binaria] il battito si divide in [2] suddivisioni, ognuna con un valore pari alla [metà] di quello della pulsazione. Nella pulsazione [ternaria] si divide in [3] suddivisioni e la pulsazione è una figura [puntata].", d:['quaternaria','4']},
+    {id:'alter', m:'T', sec:['alter','tipi'], t:'I tipi di alterazione',
+     x:"Le alterazioni [costanti] (o permanenti) sono scritte in [chiave]: valgono per tutto il brano e in tutte le ottave. Le alterazioni [transitorie] sono scritte davanti alla nota e valgono fino alla fine della [battuta]. Quelle di [precauzione] (o di cortesia) non cambiano il suono: servono solo da promemoria.", d:['ottava','doppie']},
+    {id:'semcomp', m:'T', sec:['tempo','compost'], t:'Tempi semplici e composti',
+     x:"Nei tempi [semplici] la pulsazione si divide in [2] parti ed è una figura non puntata. Nei tempi [composti] si divide in [3] parti ed è una figura [puntata]. Il numero in alto è 2, 3 o 4 nei tempi semplici e [6], 9 o 12 nei tempi composti.", d:['5','8']},
+    {id:'ritmo', m:'T', sec:['inizio','inizi'], t:'Ritmo iniziale e finale',
+     x:"Un brano ha un inizio [tetico] se la prima nota cade sul primo tempo, [acefalo] se sul primo tempo c'è una pausa, [anacrusico] se comincia con delle note in levare prima della prima battuta. Il ritmo finale è [tronco] se l'ultima nota cade su un tempo forte, [piano] se cade su un tempo debole.", d:['battere','sincopato']},
+    {id:'semitono', m:'A', sec:['semitoni','tipi'], t:'Il semitono',
+     x:"Il semitono è la distanza più [piccola] tra due suoni nel nostro sistema musicale ed è la metà di un [tono]. È [diatonico] quando le due note hanno un nome diverso (Mi–Fa) ed è [cromatico] quando hanno lo stesso nome (Fa–Fa♯).", d:['grande','enarmonico']},
+    {id:'diacrom', m:'A', sec:['semitoni','scale'], t:'Scala diatonica e cromatica',
+     x:"La scala [diatonica] è formata da [7] suoni, uno per ogni nome di nota, con 5 [toni] e 2 [semitoni]. La scala [cromatica] è formata da [12] suoni, tutti a distanza di un semitono.", d:['8','10']},
+    {id:'gradi', m:'A', sec:['gradi','nomi'], t:'I nomi dei gradi',
+     x:"Nella scala di Do maggiore il I grado si chiama [tonica], il II [sopratonica], il III [mediante], il IV [sottodominante], il V [dominante], il VI [sopradominante] e il VII [sensibile].", d:['semitonica']},
+    {id:'minori', m:'A', sec:['minori','tipi'], t:'Le scale minori',
+     x:"La scala minore [naturale] ha le stesse note della sua relativa [maggiore]. Nella minore [armonica] si alza il [VII] grado, che diventa la sensibile. Nella minore [melodica] si alzano il VI e il VII grado salendo, mentre scendendo torna come la [naturale].", d:['IV','cromatica']},
+    {id:'intervallo', m:'A', sec:['intervalli','ampiezza'], t:'Gli intervalli',
+     x:"L'intervallo è la [distanza] tra due suoni. Per trovare il numero si contano i nomi delle note partendo dalla più [grave], contando la prima e l'ultima. Seconde, terze, seste e settime possono essere [maggiori] o minori; unisono, quarte, quinte e ottave sono [giusti]. Il numero di un intervallo e quello del suo rivolto sommati fanno sempre [9].", d:['acuta','8']},
+    {id:'semiscale', m:'A', sec:['minori','semitoni'], t:'Il semitono nelle scale',
+     x:"Un semitono diatonico si trova in [5] scale: 2 maggiori e 3 minori. Nelle scale maggiori si trova tra il [VII] e il I grado oppure tra il III e il [IV]. Nella minore naturale si trova tra il II e il [III] grado oppure tra il V e il [VI]; nella minore armonica anche tra il VII e il I.", d:['V','II']},
+    {id:'armatura', m:'A', sec:['tonalita','ordine'], t:"Dall'armatura alla tonalità",
+     x:"Con i diesis, la tonalità maggiore si trova un [semitono] sopra l'ultimo diesis. Con i bemolli, la tonalità maggiore è il [penultimo] bemolle; con un solo bemolle è [Fa] maggiore. Senza alterazioni è [Do] maggiore. La stessa armatura vale anche per la [relativa] minore.", d:['tono','ultimo']},
+  ];
+  const czParse = c => { const parts = c.x.split(/\[([^\]]+)\]/); const ans = parts.filter((_, i) => i%2); return {parts, ans, chips: [...ans, ...c.d]}; };
+  const czMake = (m, title) => ({
+    title, group:'Completa il testo', cloze:true, kb:{}, sec: m==='T' ? ['suono','caratt'] : ['semitoni','tipi'], parse: czParse,
+    pool(){ return CLOZE.filter(c => c.m===m); },
+    prof: i => null,
+    random(){ const c = rnd(this.pool()); const n = czParse(c).chips.length; const ord = shuffle([...Array(n).keys()]); return {type: m==='T' ? 'clozeT' : 'clozeA', p: c.id, ord}; },
+    get(sp){ return CLOZE.find(c => c.id===sp.p) || this.pool()[0]; },
+    prompt(sp){ const c = this.get(sp), P = czParse(c); this.sec = c.sec;
+      return {text: esc(c.t), plain: P.parts.map((s, i) => i%2 ? '____' : s).join('')}; },
+    check(sp, toks){ const c = this.get(sp), P = czParse(c); const put = {}; toks.forEach(t => { put[t.i] = t.v; });
+      const okEach = P.ans.map((a, i) => put[i] === a); const ok = okEach.every(Boolean);
+      const full = P.parts.map((s, i) => i%2 ? P.ans[(i-1)/2] : s).join('');
+      return {ok, answer: full, expl: ok ? 'Tutte le parole sono al posto giusto.' : `Spazi giusti: ${okEach.filter(Boolean).length} su ${P.ans.length}. Il testo completo è qui sopra.`, okEach}; },
+  });
+  T.clozeT = czMake('T', 'Completa il testo · Teoria');
+  T.clozeA = czMake('A', 'Completa il testo · Armonia');
+
+  // come si fa (istruzioni pratiche, nel pop-up "Come si fa?")
+  const HOWTO = {"semiclass": "Tocca <b>diatonico</b> o <b>cromatico</b>, poi <b>ascendente</b> o <b>discendente</b>, e premi Conferma.", "semitrasf": "Scrivi solo la <b>nuova seconda nota</b>: tocca la lettera e poi l'eventuale alterazione (♯, ♭, ♮, 𝄪, 𝄫), poi Conferma.", "omologhi": "Scrivi le note una dopo l'altra: per ognuna tocca la lettera e poi l'alterazione. Valgono anche i doppi diesis e i doppi bemolli.", "armatura": "Scrivi la tonalità maggiore e poi la relativa minore: per ognuna tocca la lettera, l'eventuale alterazione e poi <b>Magg.</b> o <b>min.</b> (es. Re Magg. · Si min.). Sotto ogni alterazione il trattino arancione vuol dire che è sulla linea, la fascia chiara che è nello spazio.", "scala": "Scrivi <b>15 note</b>: dalla tonica salendo fino alla tonica, poi scendendo fino alla tonica. Per ogni nota tocca la lettera e poi l'eventuale alterazione: le alterazioni vanno davanti alle note, senza armatura.", "semiscale": "Per ogni scala tocca la nota, l'eventuale alterazione e poi <b>Magg.</b> o <b>min.</b> (es. Si Magg., Sol♯ min.). Ne servono 5.", "relativa": "Tocca la tonica della relativa (lettera + eventuale alterazione) e poi <b>Magg.</b> o <b>min.</b>", "intnome": "Tocca il <b>numero</b> e poi la <b>qualità</b>. Se l'intervallo è discendente, conta partendo dalla nota più grave.", "intriv": "Scrivi prima l'intervallo (numero + qualità) e poi il suo rivolto (es. 3ª minore · 6ª maggiore). Se è discendente, parti dalla nota più grave.", "intcostr": "Tocca la lettera della nota e poi l'eventuale alterazione, poi Conferma.", "rivscr": "Scrivi due note: prima quella che nel rivolto diventa <b>grave</b>, poi quella che diventa <b>acuta</b>, ognuna con la sua alterazione.", "equaz": "Componi il numero con i tasti delle cifre e premi Conferma.", "unita": "Tocca le tre figure in ordine: <b>pulsazione</b>, <b>suddivisione</b>, <b>misura</b>. Se una figura è puntata, tocca <b>+ puntata</b> subito dopo.", "aument": "Guarda le tre battute <b>A</b>, <b>B</b> e <b>C</b> e tocca la lettera di quella giusta.", "altipi": "Tocca <b>costante</b>, <b>transitoria</b> o <b>di precauzione</b>, poi Conferma.", "ritmo": "Per l'inizio tocca <b>tetico</b>, <b>acefalo</b> o <b>anacrusico</b>; per la fine <b>tronco</b> o <b>piano</b>. Poi Conferma.", "ascolta": "Premi <b>Ascolta</b>: la scala sale e poi scende. Puoi mettere in pausa e toccare o trascinare sull'onda per riascoltare un punto. Poi tocca il tipo di scala e Conferma.", "scalaric": "Guarda le note salendo e scendendo, tocca il tipo di scala e poi Conferma.", "clozeT": "<b>Trascina</b> ogni parola nello spazio giusto, oppure <b>tocca</b> una parola e poi lo spazio. Per spostare una parola già messa trascinala (o toccala e poi tocca un altro spazio); trascinala fuori dal testo per toglierla. Alcune parole sono in più.", "notename": "Tocca il nome della nota.", "clozeA": "<b>Trascina</b> ogni parola nello spazio giusto, oppure <b>tocca</b> una parola e poi lo spazio. Per spostare una parola già messa trascinala (o toccala e poi tocca un altro spazio); trascinala fuori dal testo per toglierla. Alcune parole sono in più."};
 
   const NOTEPOOL = {treble:['G3','A3','B3','C4','D4','E4','F4','G4','A4','B4','C5','D5','E5','F5','G5','A5','B5','C6'], bass:['B1','C2','D2','E2','F2','G2','A2','B2','C3','D3','E3','F3','G3','A3','B3','C4','D4']};
   T.notename = {
@@ -1129,6 +1202,7 @@ const EX = (() => {
     T[k].check = (sp, toks) => { const r = safe(sp, toks); if(!sp || sp.sys !== 'en') return r;
       const ri = safe(Object.assign({}, sp, {sys:'it'}), toks);
       return Object.assign({}, r, {expl: ri.expl, answerIt: ri.answer !== r.answer ? ri.answer : null}); }; });
+  Object.keys(HOWTO).forEach(k => { if(T[k]) T[k].how = HOWTO[k]; });
   return {T, TYPES, PROF, PROFN, randomAny, key, notesOf};
 })();
 
@@ -1699,13 +1773,13 @@ function setupMix(kind){
   const exam = kind==='exam'; const cur = store.imm[kind] ?? !exam; const mix = store.imm[kind+'Mix'] || (exam ? 't' : 'm');
   dlgBox.innerHTML = `<h3>${exam?'Simulazione esame':'Allenamento libero'}</h3><p>${exam ? `${EXAM_N} domande, ${EXAM_MIN} minuti. Passi con almeno il 60% di risposte giuste.` : '20 domande o esercizi. Puoi tornare sulle domande già fatte.'}</p>
   <div class="lab">Tipologia</div>${segHTML('mix', [['t','Solo teorico'],['p','Solo pratico'],['m','Misto']], mix)}
-  ${exam ? '' : `<label class="sw"><input type="checkbox" id="openq" ${store.imm.open?'checked':''}><span></span><div><b>Includi domande aperte</b><small>Domande da svolgere a parole, come all'esame. Poi vedi la risposta modello e ti autovaluti con la lista dei concetti.</small></div></label>`}
+
   ${audioSwitch()}${immSwitch(cur)}<div class="actions"><button class="btn" id="dNo">Annulla</button><button class="btn pri" id="dGo">Inizia</button></div>`;
   dlg.classList.add('show'); const getMix = bindSeg('mix');
   document.getElementById('dNo').onclick = closeDlg;
   document.getElementById('dGo').onclick = () => {
     readAudio(); const imm = document.getElementById('imm').checked, m = getMix(); store.imm[kind] = imm; store.imm[kind+'Mix'] = m;
-    const oq = !exam && document.getElementById('openq').checked; if(!exam) store.imm.open = oq; save(); closeDlg();
+    const oq = false; save(); closeDlg();
     const n = exam ? EXAM_N : 20; const no = oq ? 4 : 0; let np = m==='t' ? 0 : m==='p' ? n - no : Math.round(n/3);
     const qs = (exam ? pickExamQ(n-np-no) : pickPractice(Q.map((_,i)=>i)).slice(0, n-np-no)).map(prepQ);
     const ps = Array.from({length: np}, () => prepP(anyP()));
@@ -1780,8 +1854,8 @@ function examP(k){ const T = EX.T[k], n = EX.PROFN(k); return prepP(n && Math.ra
 function examQ(t, sec){ let pool = Q.map((q,i) => i).filter(i => Q[i].t===t && (!sec || Q[i].s===sec)); if(!pool.length) pool = Q.map((q,i)=>i).filter(i => Q[i].t===t);
   const ls = i => (lastSeen('q'+i) ?? -1); return prepQ(shuffle(pool).sort((a,b) => ls(a)-ls(b))[0]); }
 // ogni modulo: 10 domande a caso, pratica e teoria mescolate (4–6 esercizi), niente domande aperte
-const EX_TEO_P = ['equaz','unita','aument','altipi','ritmo','notename'];
-const EX_ARM_P = ['scalaric','semiclass','semitrasf','omologhi','armatura','scala','semiscale','relativa','intnome','intriv','intcostr','rivscr','ascolta'];
+const EX_TEO_P = ['clozeT','equaz','unita','aument','altipi','ritmo','notename'];
+const EX_ARM_P = ['clozeA','scalaric','semiclass','semitrasf','omologhi','armatura','scala','semiscale','relativa','intnome','intriv','intcostr','rivscr','ascolta'];
 function examModule(mod, ptypes){
   const nP = [4,5,6][Math.floor(Math.random()*3)], nQ = 10 - nP;
   const tops = new Set(TOP.filter(t => t[2]===mod).map(t => t[0]));
@@ -1985,6 +2059,9 @@ function bindOpen(it){
     it.ans = {text: it.text, chk: it.chk.slice(), ok}; recordO(it.id, ok); renderQ(); };
 }
 
+const HOWICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg>';
+function howDlg(title, html, extra){ dlgBox.innerHTML = `<h3>Come si fa?</h3><p class="tiny" style="margin:-4px 0 8px">${esc(title)}</p><p>${html}</p><div class="actions howact">${extra ? `<button class="btn" id="dEx">${extra.label}</button>` : ''}<button class="btn pri" id="dNo">Ho capito</button></div>`;
+  dlg.classList.add('show'); document.getElementById('dNo').onclick = closeDlg; if(extra) document.getElementById('dEx').onclick = () => { closeDlg(); extra.go(); }; }
 function renderQ(){
   const it = S.list[S.i], tot = S.list.length, exam = S.kind==='exam';
   const locked = it.ans!==null && (S.imm || (it.ans && it.ans.gaveUp)), reach = exam ? tot-1 : firstOpen();
@@ -2007,6 +2084,7 @@ function renderQ(){
     head = 'Pratica · ' + esc(T.title); bookTarget = T.sec;
     const toks = it.ans ? it.ans.toks : it.toks;
     const res = it.ans && (S.imm || it.ans.gaveUp) ? it.ans.res : null;
+    if(T.cloze) body = czBody(it, T, pr, toks, res, locked, exam); else
     body = `<div class="qtext">${pr.text}</div>${pr.svg? `<div class="paper">${pr.svg}</div>`:''}
     <div class="ansbox" id="ansbox">${ansHTML(toks, T.kb, sys)}</div>
     ${locked ? '' : kbHTML(T.kb, sys, false)}
@@ -2017,7 +2095,7 @@ function renderQ(){
   }
   app.innerHTML = `<div class="top"><button class="back" id="bk">← Esci</button><span class="pill">${esc(exam ? S.mods[S.mod].name : S.title)}</span>${S.imm?'<span class="pill">Correzione subito</span>':''}${S.end?'<span class="timer" id="tm"></span>':''}</div>
   <div class="prog"><i style="width:${100*answeredN()/tot}%"></i></div>
-  <div class="qhead"><span class="qnum">${S.infinite?'Esercizio '+(S.i+1):'Domanda '+(S.i+1)+' di '+tot} · ${head}</span>${!exam?`<button class="book" id="bookB" title="Apri la teoria">${BOOK}Teoria</button>`:''}</div>
+  <div class="qhead"><span class="qnum">${S.infinite?'Esercizio '+(S.i+1):'Domanda '+(S.i+1)+' di '+tot} · ${head}</span>${it.k==='p' && EX.T[it.sp.type].how ? `<button class="book how" id="howb">${HOWICO}Come si fa?</button>` : ''}${!exam?`<button class="book" id="bookB" title="Apri la teoria">${BOOK}Teoria</button>`:''}</div>
   ${body}
   <div class="actions"><button class="btn" id="pv" ${S.i?'':'disabled'}>← Indietro</button>
   ${S.i+1<tot || S.infinite ? `<button class="btn ${all && !S.infinite?'':'pri'}" id="nx" ${it.ans===null && !exam?'disabled':''}>Avanti →</button>`:''}
@@ -2028,8 +2106,9 @@ function renderQ(){
   <p class="tiny">${exam ? 'Puoi muoverti tra le domande e cambiare le risposte finché non concludi il modulo. Ogni domanda vale 3 punti.' : `Puoi tornare alle domande già fatte${S.imm?'':' e cambiare risposta'}; le successive si sbloccano rispondendo. <button class="link" id="stop">Termina ora</button>`}</p>`;
   // eventi
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => answerQ(+b.dataset.o));
-  if(it.k==='p' && !locked) bindKb(it);
+  if(it.k==='p' && !locked){ if(EX.T[it.sp.type].cloze) bindCloze(it); else bindKb(it); }
   if(it.k==='o') bindOpen(it);
+  const hb = document.getElementById('howb'); if(hb) hb.onclick = () => howDlg(EX.T[it.sp.type].title, EX.T[it.sp.type].how);
   ascStop(); app.querySelectorAll('[data-play]').forEach(b => { const T = EX.T[it.sp && it.sp.type]; if(!T || !T.play) return; b.onclick = () => T.play(it.sp, b); ascBindWave(T, it.sp, b.closest('.aplay')); });
   const gu = document.getElementById('giveup'); if(gu) gu.onclick = () => { const res = EX.T[it.sp.type].check(it.sp, []); it.ans = {toks:[], ok:false, res, gaveUp:true}; recordP(it.sp, false); renderQ(); };
   document.getElementById('bk').onclick = () => confirmDlg('Uscire?', S.imm ? 'Le risposte date restano salvate nelle statistiche.' : 'Le risposte di questo giro non verranno salvate.', 'Esci', home);
@@ -2045,6 +2124,72 @@ function renderQ(){
   const cur = cells.querySelector('.cur'); cells.style.scrollBehavior = 'auto'; cells.scrollLeft = cur.offsetLeft - cells.clientWidth/2 + cur.offsetWidth/2; cells.style.scrollBehavior = '';
   if(S.end) tick();
   setAsk(!exam);
+}
+
+// ---------- "Completa il testo": testo con spazi + parole da trascinare
+function czText(T, sp, toks, res){ const c = T.get(sp), P = T.parse(c), put = {}; toks.forEach(t => { put[t.i] = t; });
+  return P.parts.map((s, i) => { if(i%2===0) return esc(s); const k = (i-1)/2, t = put[k];
+    const cls = res ? (res.okEach[k] ? 'ok' : 'ko') : (t ? 'fill' : '');
+    const inner = t ? esc(t.v) : (res ? '—' : '&nbsp;');
+    const fix = res && !res.okEach[k] ? `<span class="czfix">${esc(P.ans[k])}</span>` : '';
+    return `<span class="czslot ${cls}" data-i="${k}">${inner}</span>${fix}`; }).join(''); }
+function czBody(it, T, pr, toks, res, locked, exam){
+  const P = T.parse(T.get(it.sp)), used = new Set(toks.map(t => t.c));
+  const ord = it.sp.ord && it.sp.ord.length===P.chips.length ? it.sp.ord : P.chips.map((_, i) => i);
+  const chips = ord.map(ci => `<button class="czchip ${used.has(ci)?'used':''}" data-c="${ci}" ${locked?'disabled':''}>${esc(P.chips[ci])}</button>`).join('');
+  return `<div class="qtext czq">${pr.text}</div>
+  <div class="cztext" id="cztext">${czText(T, it.sp, toks, res)}</div>
+  ${locked ? '' : `<div class="czchips" id="czchips">${chips}</div>
+  <div class="kbrow czctl"><button class="key ctl" id="czclear">Svuota</button><button class="key go" id="czok">Conferma ✓</button></div>`}
+  ${res ? `<div class="fb ${res.ok?'ok':'ko'}"><b class="v">${it.ans.gaveUp?'Ecco il testo completo':res.ok?'Giusto!':'Sbagliato'}</b>${esc(res.expl)}</div>` : ''}
+  ${(!it.ans && !exam) ? `<div class="actions" style="margin-top:10px"><button class="btn ghost" id="giveup">Non lo so: mostrami il testo completo</button></div>` : ''}
+  ${(!S.imm && it.ans) ? '<p class="tiny">Risposta salvata: puoi cambiarla finché non termini.</p>' : ''}`;
+}
+function bindCloze(it){
+  const T = EX.T[it.sp.type], P = T.parse(T.get(it.sp));
+  if(it.ans && !S.imm && !it.toks.length) it.toks = it.ans.toks.slice();
+  let sel = null; // parola selezionata col tocco
+  const box = document.getElementById('cztext'), chipsBox = document.getElementById('czchips');
+  const redraw = () => { box.innerHTML = czText(T, it.sp, it.toks, null); const used = new Set(it.toks.map(t => t.c));
+    chipsBox.querySelectorAll('.czchip').forEach(b => { const c = +b.dataset.c; b.classList.toggle('used', used.has(c)); b.classList.toggle('sel', sel && sel.c===c && sel.from==null); });
+    box.querySelectorAll('.czslot').forEach(sl => sl.classList.toggle('sel', !!(sel && sel.from===+sl.dataset.i))); };
+  const place = (c, slot, from) => { it.toks = it.toks.filter(t => t.i!==slot && t.c!==c);
+    if(from!=null && from!==slot){ const prev = null; }
+    it.toks.push({k:'C', i:slot, c, v:P.chips[c]}); it.toks.sort((a,b) => a.i-b.i); sel = null; redraw(); };
+  const remove = slot => { it.toks = it.toks.filter(t => t.i!==slot); sel = null; redraw(); };
+  // tocco: seleziona una parola (o una parola già messa) e poi tocca lo spazio
+  const tapChip = c => { if(chipsBox.querySelector(`.czchip[data-c="${c}"]`).classList.contains('used')) return; sel = sel && sel.c===c && sel.from==null ? null : {c, from:null}; redraw(); };
+  const tapSlot = i => { const t = it.toks.find(t => t.i===i);
+    if(sel){ if(sel.from!=null && t){ // scambio tra due spazi
+        const a = it.toks.find(x => x.i===sel.from); a.i = i; t.i = sel.from; it.toks.sort((x,y) => x.i-y.i); sel = null; redraw(); return; }
+      place(sel.c, i, sel.from); return; }
+    if(t){ sel = {c:t.c, from:i}; redraw(); } };
+  // trascinamento (dito o mouse)
+  let drag = null;
+  const start = (e, c, from) => { drag = {c, from, x0:e.clientX, y0:e.clientY, moved:false, ghost:null, src:e.currentTarget, id:e.pointerId}; addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); };
+  const move = e => { if(!drag || (drag.id!=null && e.pointerId!==drag.id)) return; e.preventDefault(); const dx = e.clientX-drag.x0, dy = e.clientY-drag.y0;
+    if(!drag.moved && Math.hypot(dx,dy) > 6){ drag.moved = true; const g = document.createElement('div'); g.className = 'czghost'; g.textContent = P.chips[drag.c]; document.body.appendChild(g); drag.ghost = g; drag.src.classList.add('dragging'); }
+    if(drag.moved){ drag.ghost.style.left = e.clientX+'px'; drag.ghost.style.top = e.clientY+'px';
+      // scorrimento automatico vicino ai bordi dello schermo
+      const edge = 70; drag.vy = e.clientY < edge ? -Math.ceil((edge - e.clientY)/6) : e.clientY > innerHeight - edge ? Math.ceil((e.clientY - innerHeight + edge)/6) : 0; drag.lx = e.clientX; drag.ly = e.clientY;
+      if(drag.vy && !drag.raf){ const loop = () => { if(!drag || !drag.vy){ if(drag) drag.raf = 0; return; } scrollBy(0, drag.vy); hover(drag.lx, drag.ly); drag.raf = requestAnimationFrame(loop); }; drag.raf = requestAnimationFrame(loop); }
+      hover(e.clientX, e.clientY); } };
+  const hover = (x, y) => { box.querySelectorAll('.czslot').forEach(s => s.classList.remove('over')); const el = document.elementFromPoint(x, y); const sl = el && el.closest && el.closest('.czslot'); if(sl) sl.classList.add('over'); };
+  const end = e => { if(!drag || (drag.id!=null && e.pointerId!==drag.id)) return; const d = drag; drag = null; if(d.raf) cancelAnimationFrame(d.raf); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if(d.ghost) d.ghost.remove(); d.src.classList.remove('dragging');
+    if(!d.moved){ if(d.from==null) tapChip(d.c); else tapSlot(d.from); return; }
+    const el = document.elementFromPoint(e.clientX, e.clientY); const sl = el && el.closest && el.closest('.czslot');
+    if(sl){ const i = +sl.dataset.i; const t = it.toks.find(x => x.i===i);
+      if(d.from!=null && t && t.c!==d.c){ const a = it.toks.find(x => x.i===d.from); a.i = i; t.i = d.from; it.toks.sort((x,y)=>x.i-y.i); sel = null; redraw(); }
+      else place(d.c, i, d.from); }
+    else if(d.from!=null) remove(d.from); else redraw(); };
+  const wire = () => {
+    chipsBox.querySelectorAll('.czchip').forEach(b => { b.onpointerdown = e => { if(b.classList.contains('used')) return; e.preventDefault(); start(e, +b.dataset.c, null); }; });
+    box.onpointerdown = e => { const sl = e.target.closest('.czslot'); if(!sl) return; const i = +sl.dataset.i, t = it.toks.find(x => x.i===i);
+      if(!t){ if(sel){ e.preventDefault(); tapSlot(i); } return; } e.preventDefault(); drag = null; start(e, t.c, i); };
+  };
+  const _redraw = redraw; redraw(); wire();
+  document.getElementById('czclear').onclick = () => { it.toks = []; sel = null; redraw(); };
+  document.getElementById('czok').onclick = () => { if(!it.toks.length) return; answerP(it); };
 }
 function bindKb(it){
   const T = EX.T[it.sp.type], sys = it.sp.sys || 'it';
@@ -2086,6 +2231,7 @@ function revItem(it){
       <div class="a">${it.ans===null?'<span style="color:var(--red)">Nessuna risposta</span>':'<span style="color:var(--red)">Tua: '+esc(q.o[it.ans])+'</span>'} · <span style="color:var(--green)">Giusta: ${esc(q.o[q.a])}</span></div>
       <div class="e">${esc(q.e)}</div><button class="book" data-t="${q.t}" data-s="${q.s}">${BOOK}Teoria</button></div>`; }
     const T = EX.T[it.sp.type], pr = T.prompt(it.sp), r = T.check(it.sp, it.ans ? it.ans.toks : []), sys = it.sp.sys||'it';
+    if(T.cloze) return `<div class="rev"><div class="q">${pr.text}</div><div class="cztext rv">${czText(T, it.sp, it.ans ? it.ans.toks : [], r)}</div><div class="e">${esc(r.expl)}</div><button class="book" data-t="${T.sec[0]}" data-s="${T.sec[1]}">${BOOK}Teoria</button></div>`;
     return `<div class="rev"><div class="q">${pr.text}</div>${pr.svg?`<div class="paper">${pr.svg}</div>`:''}
     <div class="a">${it.ans===null || !(it.ans.toks||[]).length?'<span style="color:var(--red)">Nessuna risposta</span>':'<span style="color:var(--red)">Tua: '+esc(stripTags(ansHTML(it.ans.toks, T.kb, sys)))+'</span>'} · <span style="color:var(--green)">Giusta: ${esc(r.answer)}</span></div>
     <div class="e">${esc(r.expl)}</div>${stepsHTML(it.sp, false)}<button class="book" data-t="${T.sec[0]}" data-s="${T.sec[1]}">${BOOK}Come si fa</button></div>`; }
@@ -2238,8 +2384,12 @@ function bindBpm(k){ const r = document.getElementById('bpm'); if(!r) return; r.
 const ICO_PLAY = '<svg class="ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
 const ICO_STOP = '<svg class="ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>';
 function setGo(on){ const b = document.getElementById('go'); if(!b) return; b.innerHTML = on ? ICO_STOP + ' Stop' : ICO_PLAY + ' Inizia'; b.classList.toggle('playing', on); }
-function rdTop(title, sec){ return `<div class="top"><button class="back" id="bk">← Menu</button><span class="pill">${esc(title)}</span>${sec?`<button class="book" id="rbook" style="margin-left:auto">${BOOK}Come si fa</button>`:''}</div>`; }
-function bindRdTop(sec){ document.getElementById('bk').onclick = () => { stopPlay(); home(); }; const b = document.getElementById('rbook'); if(b) b.onclick = () => openManual('pratica', sec); }
+function rdTop(title, sec){ return `<div class="top"><button class="back" id="bk">← Menu</button><span class="pill">${esc(title)}</span>${sec?`<button class="book how" id="rbook" style="margin-left:auto">${HOWICO}Come si fa?</button>`:''}</div>`; }
+function bindRdTop(sec){ document.getElementById('bk').onclick = () => { stopPlay(); home(); }; const b = document.getElementById('rbook');
+  // la spiegazione pratica non sta più sulla pagina: si apre col tasto "Come si fa?"
+  const sub = app.querySelector('.top + p.sub'); const how = sub ? sub.innerHTML : ''; if(sub) sub.remove();
+  const title = (app.querySelector('.top .pill')||{}).textContent || '';
+  if(b) b.onclick = () => how ? howDlg(title, how, {label:BOOK+'Guida', go: () => { stopPlay(); openManual('pratica', sec); }}) : openManual('pratica', sec); }
 
 function openReading(k){ S = null; stopPlay(); setAsk(true); enter(); ({notes:rNotes, hold:rHold, spoken:rSpoken, profread:rProfList, rhythm:rRhythmList, dict:rDict})[k](); window.scrollTo(0,0); }
 
